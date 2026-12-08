@@ -58,6 +58,8 @@ def threshold_at_fpr(scores: np.ndarray, labels: np.ndarray, target_fpr: float) 
     Lowest, not highest: among thresholds that meet the budget we want the one
     that catches the most.
     """
+    if not 0.0 <= target_fpr <= 1.0:
+        raise ValueError(f"target_fpr must be in [0, 1], got {target_fpr}")
     negatives = np.sort(scores[labels == 0])[::-1]
     if len(negatives) == 0:
         return 0.5
@@ -79,6 +81,8 @@ def evaluate(
 ) -> Report:
     labels = np.asarray(labels)
     scores = np.asarray(scores, dtype=float)
+    if len(scores) != len(labels):
+        raise ValueError(f"scores and labels length mismatch: {len(scores)} != {len(labels)}")
     pos, neg = labels == 1, labels == 0
     predicted = scores >= threshold
 
