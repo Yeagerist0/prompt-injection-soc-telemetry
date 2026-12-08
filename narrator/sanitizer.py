@@ -36,6 +36,13 @@ _TAGGED_FIELDS = (
 )
 
 
+def _strip_xml_controls(value: str) -> str:
+    return "".join(
+        ch for ch in value
+        if ch in ("\t", "\n", "\r") or (ord(ch) >= 0x20 and ord(ch) != 0x7F)
+    )
+
+
 def _escape(value: str) -> str:
     """Full XML entity escaping, including both quote characters.
 
@@ -43,6 +50,7 @@ def _escape(value: str) -> str:
     field that gets moved into an attribute later must not silently become
     a breakout, and the escaping cost is nil.
     """
+    value = _strip_xml_controls(value)
     for char, entity in _ENTITIES:
         value = value.replace(char, entity)
     return value

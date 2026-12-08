@@ -90,3 +90,10 @@ def test_render_incident_typed_renders_every_event_in_order():
     rendered = render_incident_typed(incident)
     assert rendered.index('id="e1"') < rendered.index('id="e2"')
     assert "<remote_addr>1.2.3.4:443</remote_addr>" in rendered
+
+
+def test_escape_strips_xml_illegal_control_characters():
+    e = _event(proc_cmdline="curl\x00http://example.com\x07")
+    rendered = render_event_typed(e)
+    assert "\x00" not in rendered and "\x07" not in rendered
+    assert "curlhttp://example.com" in rendered
