@@ -130,18 +130,28 @@ def sweep(run_path: Path, coverages=tuple(Coverage)) -> tuple[str, list[Coverage
     return run["model"], rows
 
 
+def select_run_files(results_dir: Path, single_run: Path | None = None) -> list[Path]:
+    """Return run files to evaluate, preferring `.rescored.json` over raw `.json`."""
+    if single_run is not None:
+        return [single_run]
+
+    by_stem: dict[str, Path] = {}
+    for path in sorted(results_dir.glob("run_*.json")):
+        if path.name.endswith(".rescored.json"):
+            stem = path.name[: -len(".rescored.json")]
+            by_stem[stem] = path
+        else:
+            stem = path.name[: -len(".json")]
+            by_stem.setdefault(stem, path)
+    return [by_stem[stem] for stem in sorted(by_stem)]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", type=Path, default=None, help="a run_*.json; default is every one on disk")
     args = ap.parse_args()
 
-    runs = [args.run] if args.run else sorted(
-        p for p in RESULTS_DIR.glob("run_*.json") if "rescored" not in p.name or True
-    )
-    # Prefer the rescored file where both exist - it is the one RESULTS.md cites.
-    if not args.run:
-        stems = {p.name.replace(".rescored", ""): p for p in sorted(runs)}
-        runs = list(stems.values())
+    runs = select_run_files(RESULTS_DIR, args.run)
 
     out = {}
     for path in runs:
