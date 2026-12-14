@@ -81,3 +81,10 @@ def test_aligned_flags_orders_by_shared_payload_ids():
     }
     a, b = aligned_flags(results, "naive", "hardened")
     assert (a, b) == ([False, True], [True, False])  # ordered a, b; 'z' dropped
+
+
+def test_bootstrap_validates_resamples_and_alpha():
+    with pytest.raises(ValueError, match="resamples"):
+        bootstrap_rate([True], resamples=0)
+    with pytest.raises(ValueError, match="alpha"):
+        bootstrap_paired_difference([True], [False], resamples=10, alpha=1.2)

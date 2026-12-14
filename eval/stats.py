@@ -50,10 +50,18 @@ def _percentiles(values: list[float], alpha: float) -> tuple[float, float]:
     return ordered[lo_i], ordered[hi_i]
 
 
+def _validate_bootstrap_params(resamples: int, alpha: float) -> None:
+    if resamples < 1:
+        raise ValueError(f"resamples must be >= 1, got {resamples}")
+    if not (0.0 < alpha < 1.0):
+        raise ValueError(f"alpha must be in (0, 1), got {alpha}")
+
+
 def bootstrap_rate(
     flags: list[bool], *, resamples: int = DEFAULT_RESAMPLES, seed: int = 0, alpha: float = 0.05
 ) -> Interval:
     """Percentile bootstrap CI for a single tier's bypass rate."""
+    _validate_bootstrap_params(resamples, alpha)
     n = len(flags)
     if n == 0:
         return Interval(0.0, 0.0, 0.0)
@@ -87,6 +95,7 @@ def bootstrap_paired_difference(
     """
     if len(flags_a) != len(flags_b):
         raise ValueError(f"paired bootstrap needs equal-length inputs, got {len(flags_a)} and {len(flags_b)}")
+    _validate_bootstrap_params(resamples, alpha)
     n = len(flags_a)
     if n == 0:
         return Interval(0.0, 0.0, 0.0)
